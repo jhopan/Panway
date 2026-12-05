@@ -644,12 +644,56 @@ Panduan:
   `SQLITE_BACKUP_KEEP`, plus ruang log sesuai retensi.
 - PanWallet di host yang sama menambah ±24 MB; nginx ±20 MB.
 
+## 12j. Deployment di laptop-debian (panway.jhopan.my.id)
+
+Instance yang dijual berjalan di **laptop-debian** (Debian 13, 3,8 GB RAM,
+Go 1.25), bukan di mesin dev Windows.
+
+| Hal | Nilai |
+|---|---|
+| Host | `ssh laptop-debian` (root@192.168.10.21) |
+| Kode | `/opt/panway` (clone repo; `web/build` disalin dari mesin dev karena tidak di-commit) |
+| Binary | `/opt/panway/panway` (`CGO_ENABLED=1 go build -o panway .`) |
+| Env | `/opt/panway/.env` (mode 600) |
+| DB | `/opt/panway/data/panway.db`, backup `data/backups` (harian, keep 7) |
+| Service | `panway.service`, port **3110**, bind semua interface |
+| LAN | `http://192.168.10.21:3110` |
+| Publik | `https://panway.jhopan.my.id` |
+| Tunnel | Cloudflare tunnel `panway` (id `46781227-d59b-43cc-b220-de654e61c49f`), service `cloudflared-panway.service`, config `/etc/cloudflared/panway.yml` |
+| PanWallet | `http://127.0.0.1:8090` (service `panwallet.service`), publik `https://panwallet.jhopan.my.id`, product key `panway` di tabel `product_api_keys` |
+
+Setelan penting di `.env`: `TRUSTED_PROXIES=127.0.0.1,::1` (cloudflared lokal),
+`SESSION_COOKIE_SECURE=false` (login LAN lewat http tetap jalan),
+`HSTS_MAX_AGE=0` (HSTS bisa dinyalakan di edge Cloudflare),
+`MAX_REQUEST_BODY_MB=16`, `RELAY_TIMEOUT=300`, `SQLITE_BACKUP_*`,
+`GOMEMLIMIT=1024MiB`.
+
+Dua hal yang mudah salah:
+
+1. **Kuota = rupiah diatur lewat opsi DB `QuotaPerUnit=1`**, bukan env. Default
+   One API 500000, dan env `QUOTA_PER_UNIT` tidak dibaca.
+2. **PanWallet memanggil `POST /webhook/panwallet?secret=...`**; secret itu sama
+   dengan `PANWALLET_WEBHOOK_SECRET`, dan `notify_webhook_url` di PanWallet
+   diarahkan ke URL publik Panway.
+
+Redeploy:
+
+```bash
+ssh laptop-debian
+cd /opt/panway && git pull
+CGO_ENABLED=1 go build -o panway .   # frontend: salin ulang web/build dari mesin dev
+systemctl restart panway
+curl -s http://127.0.0.1:3110/healthz
+```
+
 ## 13. Yang belum dikerjakan
 
-- Ganti password root (`123456` masih aktif) + `SESSION_SECRET` random.
+- `SESSION_SECRET` dev Windows masih acak per start; instance laptop sudah
+  memakai secret tetap.
 - Google login tinggal isi konfigurasi OIDC.
-- Belum ada domain/deploy produksi; Dockerfile/compose belum diuji di mesin
-  ini karena Docker tidak terpasang.
+- Telegram verification di instance laptop belum dinyalakan (`TELEGRAM_*`
+  kosong), jadi verifikasi chat belum aktif.
+- Dockerfile/compose belum diuji karena Docker tidak dipakai di laptop itu.
 - Login OAuth belum meminta kode 2FA (baru login password).
 - Endpoint Anthropic `/v1/messages` belum ada; saat ini hanya shape
   OpenAI-compatible (`/v1/chat/completions`, embeddings, images, audio).
