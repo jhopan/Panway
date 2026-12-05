@@ -615,6 +615,35 @@ Tanpa file itu, API key di backup tidak bisa didekripsi.
 - Endpoint docs/status untuk pelanggan ada di `/docs` (console), membaca
   `/healthz`.
 
+## 12i. Ukuran memori & server
+
+Angka terukur di mesin dev (Windows, Panway saja):
+
+| Kondisi | RSS | Heap Alloc | Runtime Sys | Goroutine | CPU |
+|---|---:|---:|---:|---:|---:|
+| Idle setelah start | ~75 MB | 45,8 MB | 64,4 MB | 14 | 0,6 s total |
+| Setelah 18 request kecil | ~77 MB | 47,1 MB | 64,4 MB | 19 | 0,7 s total |
+
+CPU Panway ±0,01 detik per request kecil; latency hampir seluruhnya dari
+upstream (agnes ~11 detik/request saat diukur). `/metrics` sekarang memuat
+`panway_go_goroutines`, `panway_go_heap_alloc_bytes`,
+`panway_go_heap_inuse_bytes`, `panway_go_sys_bytes`, `panway_go_gc_total`.
+
+Panduan:
+- **1 vCPU / 1 GB**: cukup untuk pilot (chat pendek, ≤4–8 concurrent, puluhan
+  request/jam). Set `MAX_REQUEST_BODY_MB=8`, concurrency token 2–4,
+  `RELAY_TIMEOUT=120–300`, `SQL_MAX_OPEN_CONNS=1`, `LOG_RETENTION_DAYS=30–90`,
+  dan `GOMEMLIMIT=700MiB`.
+- **2 vCPU / 2 GB**: rekomendasi minimum untuk dijual (nginx TLS + SQLite +
+  cadangan `VACUUM INTO` + request lebih ramai).
+- **2 vCPU / 4 GB**: nyaman; pertimbangkan PostgreSQL bila writer SQLite jadi
+  hambatan.
+- Batas body 32 MB × N request paralel adalah sumber lonjakan heap terbesar;
+  turunkan kalau pelanggan tidak mengirim gambar/audio besar.
+- Backup menyalin DB (`VACUUM INTO`): siapkan disk ±2–3× ukuran DB dikali
+  `SQLITE_BACKUP_KEEP`, plus ruang log sesuai retensi.
+- PanWallet di host yang sama menambah ±24 MB; nginx ±20 MB.
+
 ## 13. Yang belum dikerjakan
 
 - Ganti password root (`123456` masih aktif) + `SESSION_SECRET` random.
