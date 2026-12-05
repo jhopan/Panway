@@ -56,11 +56,11 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.GET("/aff", controller.GetAffCode)
 				selfRoute.POST("/topup", controller.TopUp)
 				selfRoute.GET("/available_models", controller.GetUserAvailableModels)
-				// PanWallet: tautakan wallet, cek saldo, sinkronkan top-up.
+				// PanWallet: tautkan wallet dan cek saldo. Top-up dikreditkan
+				// otomatis lewat webhook PanWallet, bukan dari klien.
 				selfRoute.POST("/wallet/link", controller.LinkWallet)
 				selfRoute.POST("/wallet/unlink", controller.UnlinkWallet)
 				selfRoute.GET("/wallet", controller.GetWallet)
-				selfRoute.POST("/wallet/sync", controller.SyncWalletTopUp)
 				// Telegram verification: proves the customer owns a chat.
 				selfRoute.GET("/telegram/status", controller.GetTelegramStatus)
 				selfRoute.POST("/telegram/send", controller.SendTelegramVerificationCode)

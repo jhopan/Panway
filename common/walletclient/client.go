@@ -38,6 +38,45 @@ func New(baseURL, apiKey string) *Client {
 	}
 }
 
+// Identity is the wallet returned by /v1/identity/resolve.
+type Identity struct {
+	WalletUserID string `json:"wallet_user_id"`
+	PublicID     string `json:"public_id"`
+	Balance      int64  `json:"balance"`
+	Held         int64  `json:"held"`
+	Available    int64  `json:"available"`
+	Currency     string `json:"currency"`
+	Status       string `json:"status"`
+	IsNew        bool   `json:"is_new"`
+}
+
+// ResolveIdentity exchanges a channel identity (telegram, whatsapp, email)
+// for the wallet ids. PanWallet creates the wallet when the channel supports
+// it, and returns 404 when the identity is not linked yet.
+func (c *Client) ResolveIdentity(provider, externalID, username, displayName string) (Identity, error) {
+	body := map[string]any{
+		"provider":    provider,
+		"external_id": externalID,
+	}
+	if username != "" {
+		body["username"] = username
+	}
+	if displayName != "" {
+		body["display_name"] = displayName
+	}
+	var identity Identity
+	err := c.do("POST", "/v1/identity/resolve", "", body, &identity)
+	return identity, err
+}
+
+// GetWallet reads a wallet by its internal id. Unlike GetBalance this uses the
+// product token, so it is the endpoint to use for a linked wallet.
+func (c *Client) GetWallet(walletUserID string) (Balance, error) {
+	var b Balance
+	err := c.do("GET", "/v1/wallets/"+walletUserID, "", nil, &b)
+	return b, err
+}
+
 // Balance is the wallet snapshot returned by PanWallet.
 type Balance struct {
 	PublicID  string `json:"public_id"`

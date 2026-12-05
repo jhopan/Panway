@@ -35,22 +35,21 @@
       "no_link": "Admin has not set up the top-up link!"
     },
     "wallet": {
-      "title": "Bayar dengan PanWallet",
-      "description": "Hubungkan wallet PanWallet kamu, lalu sinkronkan saldo yang sudah dibayar menjadi kuota. Saldo PanWallet adalah sumber kebenaran; kuota di sini hanya cerminan.",
-      "id_label": "ID wallet PanWallet",
-      "id_required": "Masukkan ID wallet PanWallet (8 karakter).",
-      "link_button": "Hubungkan wallet",
-      "linked": "Wallet berhasil dihubungkan.",
-      "unlink_button": "Lepas tautan wallet",
-      "unlinked": "Wallet dilepas.",
-      "public_id": "ID wallet",
-      "balance": "Saldo",
-      "available": "Tersedia",
-      "sync_amount": "Nominal yang disinkronkan (Rp)",
-      "sync_button": "Sinkronkan ke kuota",
-      "synced": "Sinkronisasi berhasil: {{quota}} kuota ditambahkan.",
-      "amount_required": "Masukkan nominal yang ingin disinkronkan.",
-      "request_failed": "Permintaan gagal"
+      "title": "Pay with PanWallet",
+      "description": "PanWallet holds the money. Link your wallet, top up there, and the paid amount is credited into quota automatically by the PanWallet webhook.",
+      "id_label": "PanWallet wallet ID",
+      "id_required": "Enter your PanWallet wallet ID.",
+      "link_button": "Link wallet",
+      "linked": "Wallet linked.",
+      "unlink_button": "Unlink wallet",
+      "unlinked": "Wallet unlinked.",
+      "public_id": "Wallet ID",
+      "balance": "Balance",
+      "available": "Available",
+      "open_button": "Top up in PanWallet",
+      "refresh_button": "Refresh balance",
+      "webhook_note": "After the payment succeeds, PanWallet notifies Panway and the quota appears here. Use Refresh balance if you just paid.",
+      "request_failed": "Request failed"
     }
   },
   "channel": {

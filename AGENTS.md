@@ -135,7 +135,8 @@ Semua default ada di `common/config/config.go`. `.env` tidak di-commit;
 | `SESSION_SECRET` | **wajib** random panjang di produksi |
 | `SQLITE_PATH` | lokasi file SQLite |
 | `PANWALLET_ENABLED` | nyalakan integrasi PanWallet |
-| `PANWALLET_URL` / `PANWALLET_KEY` | alamat + product key PanWallet |
+| `PANWALLET_URL` / `PANWALLET_TOKEN` | alamat + product key PanWallet (`PANWALLET_KEY` alias lama) |
+| `PANWALLET_WEBHOOK_SECRET` | secret untuk `POST /webhook/panwallet` |
 | `PANWALLET_QUOTA_PER_IDR` | konversi IDR → kuota |
 | `PANWALLET_PUBLIC_URL` | link yang dilihat pelanggan |
 | `TELEGRAM_VERIFICATION_ENABLED` | nyalakan verifikasi Telegram |
@@ -302,13 +303,31 @@ OIDC di One API sudah mendukung Google — tidak perlu kode tambahan.
 
 ## 9. Integrasi PanWallet
 
-PanWallet memegang uang. Panway cuma mengubah IDR jadi kuota.
+PanWallet memegang uang. Panway hanya mencerminkan saldo sebagai kuota.
 
-- Client: `common/walletclient/client.go`. Penghubung: `model/wallet_link.go`.
-- Endpoint: `/api/user/wallet/link`, `/unlink`, `/sync`; admin
-  `/api/user/wallet/list`, `/topup`.
-- Alur: `hold` → `capture` (sukses) → `release` (gagal).
-- **Belum aktif.** Butuh `PANWALLET_KEY` (product key `panway`).
+- Client: `common/walletclient/client.go` (resolve identitas, saldo, hold).
+  Penghubung: `model/wallet_link.go`; ledger top-up: `model/wallet_topup.go`.
+- `PANWALLET_URL` + `PANWALLET_TOKEN` (`PANWALLET_KEY` masih dibaca sebagai
+  alias). Token dibuat di panel PanWallet → **API Key Produk**, produk
+  `panway`; tampil sekali.
+- **Link wallet**: `POST /api/user/wallet/link`. Bisa dengan `public_id`
+  (cek saldo publik) atau `provider`+`external_id` (telegram/whatsapp/email)
+  yang memanggil `POST /v1/identity/resolve` dan menyimpan `wallet_user_id`
+  sekaligus.
+- **Top-up**: pelanggan isi saldo di PanWallet. PanWallet memanggil
+  `POST /webhook/panwallet` saat `topup.paid`; endpoint itu mengubah IDR jadi
+  kuota (`PANWALLET_QUOTA_PER_IDR`) dan idempoten per `invoice_id`
+  (`wallet_top_ups.invoice_id` unik), jadi webhook ulang tidak menggandakan.
+  Isi `PANWALLET_WEBHOOK_SECRET` dan daftarkan URL PanWallet sebagai
+  `<public>/webhook/panwallet?secret=<secret>` (panel PanWallet →
+  Konfigurasi → Notifikasi → Webhook URL).
+- Sinkronisasi manual dari klien **dihapus**: dulu klien bisa mengklaim saldo
+  berulang kali. Sekarang hanya webhook PanWallet yang mengkredit kuota.
+- Admin tetap punya `POST /api/user/wallet/topup` untuk koreksi manual
+  (dicatat sebagai log admin), dan `GET /api/user/wallet/list` untuk melihat
+  tautan.
+- `hold`/`capture`/`release` tersedia di client untuk produk yang memotong
+  saldo langsung; Panway tidak memakainya karena modelnya saldo dicerminkan.
 
 ## 10. PanRouter sebagai upstream
 
@@ -599,7 +618,6 @@ Tanpa file itu, API key di backup tidak bisa didekripsi.
 ## 13. Yang belum dikerjakan
 
 - Ganti password root (`123456` masih aktif) + `SESSION_SECRET` random.
-- PanWallet belum aktif (butuh product key `panway`).
 - Google login tinggal isi konfigurasi OIDC.
 - Belum ada domain/deploy produksi; Dockerfile/compose belum diuji di mesin
   ini karena Docker tidak terpasang.

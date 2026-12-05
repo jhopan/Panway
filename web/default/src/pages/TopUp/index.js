@@ -26,7 +26,7 @@ const TopUp = () => {
   const [wallet, setWallet] = useState(null);
   const [walletId, setWalletId] = useState('');
   const [walletBusy, setWalletBusy] = useState(false);
-  const [syncAmount, setSyncAmount] = useState('');
+  const [panwalletUrl, setPanwalletUrl] = useState('');
 
   const topUp = async () => {
     if (redemptionCode === '') {
@@ -130,40 +130,15 @@ const TopUp = () => {
     }
   };
 
-  // Sinkronkan saldo PanWallet menjadi kuota.
-  const syncWallet = async () => {
-    const amount = parseInt(syncAmount, 10);
-    if (!amount || amount <= 0) {
-      showInfo(t('topup.wallet.amount_required'));
-      return;
-    }
-    setWalletBusy(true);
-    try {
-      const res = await API.post('/api/user/wallet/sync', {
-        amount_idr: amount,
-      });
-      const { success, message, data } = res.data;
-      if (success) {
-        showSuccess(t('topup.wallet.synced', { quota: data.quota }));
-        setUserQuota((quota) => quota + data.quota);
-        setSyncAmount('');
-        await loadWallet();
-      } else {
-        showError(message);
-      }
-    } catch (err) {
-      showError(t('topup.wallet.request_failed'));
-    } finally {
-      setWalletBusy(false);
-    }
-  };
-
   useEffect(() => {
     let status = localStorage.getItem('status');
     if (status) {
       status = JSON.parse(status);
       if (status.top_up_link) {
         setTopUpLink(status.top_up_link);
+      }
+      if (status.panwallet_public_url) {
+        setPanwalletUrl(status.panwallet_public_url);
       }
     }
     getUserQuota().then();
@@ -216,30 +191,26 @@ const TopUp = () => {
                 </Grid>
 
                 <Form style={{ marginTop: '1em' }}>
-                  <Form.Group widths='equal'>
-                    <Form.Input
-                      fluid
-                      label={t('topup.wallet.sync_amount')}
-                      placeholder='25000'
-                      type='number'
-                      min='1'
-                      value={syncAmount}
-                      onChange={(e) => setSyncAmount(e.target.value)}
-                    />
-                    <Form.Field>
-                      <Button
-                        primary
-                        fluid
-                        loading={walletBusy}
-                        disabled={walletBusy}
-                        type='button'
-                        onClick={syncWallet}
-                        style={{ marginTop: '1.7em' }}
-                      >
-                        {t('topup.wallet.sync_button')}
-                      </Button>
-                    </Form.Field>
-                  </Form.Group>
+                  <Button
+                    primary
+                    type='button'
+                    disabled={!panwalletUrl}
+                    onClick={() => {
+                      if (panwalletUrl) window.open(panwalletUrl, '_blank');
+                    }}
+                  >
+                    {t('topup.wallet.open_button')}
+                  </Button>
+                  <Button
+                    type='button'
+                    loading={walletBusy}
+                    disabled={walletBusy}
+                    onClick={() => {
+                      loadWallet().then();
+                    }}
+                  >
+                    {t('topup.wallet.refresh_button')}
+                  </Button>
                   <Button
                     type='button'
                     basic
@@ -250,6 +221,11 @@ const TopUp = () => {
                   >
                     {t('topup.wallet.unlink_button')}
                   </Button>
+                  <Message
+                    size='small'
+                    info
+                    content={t('topup.wallet.webhook_note')}
+                  />
                 </Form>
               </Card.Content>
             </Card>

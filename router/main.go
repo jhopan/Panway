@@ -16,6 +16,7 @@ import (
 
 func SetRouter(router *gin.Engine, buildFS embed.FS) {
 	router.GET("/healthz", controller.Health)
+	router.POST("/webhook/panwallet", controller.WalletWebhook)
 	if config.MetricsEnabled {
 		router.GET("/metrics", controller.Metrics)
 	}

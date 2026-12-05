@@ -193,6 +193,16 @@ func migrateDB() error {
 	if err = DB.AutoMigrate(&PriceHistory{}); err != nil {
 		return err
 	}
+	if DB.Migrator().HasTable("wallet_top_ups") &&
+		DB.Migrator().HasColumn("wallet_top_ups", "amount_id_r") &&
+		!DB.Migrator().HasColumn("wallet_top_ups", "amount_idr") {
+		if err = DB.Migrator().RenameColumn("wallet_top_ups", "amount_id_r", "amount_idr"); err != nil {
+			return err
+		}
+	}
+	if err = DB.AutoMigrate(&WalletTopUp{}); err != nil {
+		return err
+	}
 	return nil
 }
 

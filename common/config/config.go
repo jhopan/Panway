@@ -28,7 +28,21 @@ var DisplayTokenStatEnabled = true
 // 1 quota unit == Rp1.
 var PanWalletEnabled = env.Bool("PANWALLET_ENABLED", false)
 var PanWalletURL = env.String("PANWALLET_URL", "")
-var PanWalletKey = env.String("PANWALLET_KEY", "")
+var PanWalletKey = firstNonEmpty(env.String("PANWALLET_TOKEN", ""), env.String("PANWALLET_KEY", ""))
+
+// PanWalletWebhookSecret protects POST /webhook/panwallet. PanWallet does not
+// sign its notification webhook, so the secret travels in the URL or the
+// X-Panwallet-Secret header; empty accepts any caller.
+var PanWalletWebhookSecret = env.String("PANWALLET_WEBHOOK_SECRET", "")
+
+func firstNonEmpty(values ...string) string {
+	for _, value := range values {
+		if strings.TrimSpace(value) != "" {
+			return value
+		}
+	}
+	return ""
+}
 
 // Quota per 1 IDR credited. Default 1 quota = Rp1.
 var PanWalletQuotaPerIDR = env.Float64("PANWALLET_QUOTA_PER_IDR", 1)

@@ -36,9 +36,9 @@
     },
     "wallet": {
       "title": "Bayar dengan PanWallet",
-      "description": "Hubungkan wallet PanWallet kamu, lalu sinkronkan saldo yang sudah dibayar menjadi kuota. Saldo PanWallet adalah sumber kebenaran; kuota di sini hanya cerminan.",
+      "description": "PanWallet memegang uangnya. Hubungkan wallet, isi saldo di sana, lalu jumlah yang dibayar otomatis dikreditkan menjadi kuota lewat webhook PanWallet.",
       "id_label": "ID wallet PanWallet",
-      "id_required": "Masukkan ID wallet PanWallet (8 karakter).",
+      "id_required": "Masukkan ID wallet PanWallet.",
       "link_button": "Hubungkan wallet",
       "linked": "Wallet berhasil dihubungkan.",
       "unlink_button": "Lepas tautan wallet",
@@ -46,10 +46,9 @@
       "public_id": "ID wallet",
       "balance": "Saldo",
       "available": "Tersedia",
-      "sync_amount": "Nominal yang disinkronkan (Rp)",
-      "sync_button": "Sinkronkan ke kuota",
-      "synced": "Sinkronisasi berhasil: {{quota}} kuota ditambahkan.",
-      "amount_required": "Masukkan nominal yang ingin disinkronkan.",
+      "open_button": "Isi saldo di PanWallet",
+      "refresh_button": "Muat ulang saldo",
+      "webhook_note": "Setelah pembayaran berhasil, PanWallet memberi tahu Panway dan kuota muncul di sini. Pakai Muat ulang saldo kalau baru saja membayar.",
       "request_failed": "Permintaan gagal"
     }
   },
